@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clicker Pro</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 0.9em;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 15px;
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .stat-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .game-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 40px 0;
+        }
+
+        .upload-section {
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .upload-btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .upload-btn:hover {
+            background: #764ba2;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .clicker-container {
+            position: relative;
+            width: 300px;
+            height: 300px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #clickerImage {
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: transform 0.1s;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            object-fit: contain;
+        }
+
+        #clickerImage:hover {
+            transform: scale(1.05);
+        }
+
+        #clickerImage:active {
+            transform: scale(0.95);
+        }
+
+        .click-effect {
+            position: absolute;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 2em;
+            pointer-events: none;
+            animation: floatUp 1s ease-out forwards;
+        }
+
+        @keyframes floatUp {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-100px);
+            }
+        }
+
+        .placeholder {
+            width: 300px;
+            height: 300px;
+            border: 3px dashed #ccc;
+            border-radius: 20px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: #999;
+            font-size: 1.2em;
+        }
+
+        .placeholder-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+        }
+
+        .upgrades {
+            margin-top: 40px;
+        }
+
+        .upgrades h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .upgrade-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .upgrade-card {
+            background: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upgrade-card:hover:not(.disabled) {
+            border-color: #667eea;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .upgrade-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .upgrade-name {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        .upgrade-cost {
+            color: #667eea;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .upgrade-effect {
+            color: #666;
+            font-size: 0.85em;
+        }
+
+        .upgrade-owned {
+            background: #667eea;
+            color: white;
+            padding: 3px 8px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            margin-top: 8px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Clicker Pro</h1>
+        <p class="subtitle">Upload your image and start clicking!</p>
+
+        <div class="stats">
+            <div class="stat-box">
+                <div class="stat-label">Total Clicks</div>
+                <div class="stat-value" id="totalClicks">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Clicks Per Second</div>
+                <div class="stat-value" id="cps">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-label">Per Click</div>
+                <div class="stat-value" id="perClick">1</div>
+            </div>
+        </div>
+
+        <div class="game-area">
+            <div class="upload-section">
+                <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+                    📁 Upload Image
+                </button>
+                <input type="file" id="fileInput" accept="image/*">
+            </div>
+
+            <div class="clicker-container" id="clickerContainer">
+                <div class="placeholder">
+                    <div class="placeholder-icon">🖼️</div>
+                    <div>Upload an image to begin</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="upgrades">
+            <h2>⚡ Upgrades</h2>
+            <div class="upgrade-grid" id="upgradeGrid"></div>
+        </div>
+    </div>
+
+    <script>
+        let clicks = 0;
+        let clickPower = 1;
+        let autoClickPower = 0;
+        let upgrades = {
+            doubleClick: { cost: 10, owned: 0, effect: 1 },
+            autoClicker: { cost: 50, owned: 0, effect: 1 },
+            megaClick: { cost: 100, owned: 0, effect: 5 },
+            superAuto: { cost: 250, owned: 0, effect: 5 }
+        };
+
+        const fileInput = document.getElementById('fileInput');
+        const clickerContainer = document.getElementById('clickerContainer');
+        const totalClicksEl = document.getElementById('totalClicks');
+        const cpsEl = document.getElementById('cps');
+        const perClickEl = document.getElementById('perClick');
+
+        fileInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = function(event) {
+                    clickerContainer.innerHTML = `<img id="clickerImage" src="${event.target.result}" alt="Clicker">`;
+                    document.getElementById('clickerImage').addEventListener('click', handleClick);
+                };
+                reader.readAsDataURL(file);
+            }
+        });
+
+        function handleClick(e) {
+            clicks += clickPower;
+            updateStats();
+
+            const effect = document.createElement('div');
+            effect.className = 'click-effect';
+            effect.textContent = `+${clickPower}`;
+            effect.style.left = e.offsetX + 'px';
+            effect.style.top = e.offsetY + 'px';
+            clickerContainer.appendChild(effect);
+
+            setTimeout(() => effect.remove(), 1000);
+        }
+
+        function updateStats() {
+            totalClicksEl.textContent = clicks;
+            cpsEl.textContent = autoClickPower;
+            perClickEl.textContent = clickPower;
+            renderUpgrades();
+        }
+
+        function buyUpgrade(type) {
+            const upgrade = upgrades[type];
+            const cost = Math.floor(upgrade.cost * Math.pow(1.15, upgrade.owned));
+
+            if (clicks >= cost) {
+                clicks -= cost;
+                upgrade.owned++;
+
+                if (type === 'doubleClick') {
+                    clickPower += upgrade.effect;
+                } else if (type === 'autoClicker') {
+                    autoClickPower += upgrade.effect;
+                } else if (type === 'megaClick') {
+                    clickPower += upgrade.effect;
+                } else if (type === 'superAuto') {
+                    autoClickPower += upgrade.effect;
+                }
+
+                updateStats();
+            }
+        }
+
+        function renderUpgrades() {
+            const grid = document.getElementById('upgradeGrid');
+            grid.innerHTML = `
+                ${createUpgradeCard('doubleClick', 'Double Click', 'Adds +1 per click')}
+                ${createUpgradeCard('autoClicker', 'Auto Clicker', 'Adds +1 per second')}
+                ${createUpgradeCard('megaClick', 'Mega Click', 'Adds +5 per click')}
+                ${createUpgradeCard('superAuto', 'Super Auto', 'Adds +5 per second')}
+            `;
+        }
+
+        function createUpgradeCard(type, name, effect) {
+            const upgrade = upgrades[type];
+            const cost = Math.floor(upgrade.cost * Math.pow(1.15, upgrade.owned));
+            const canAfford = clicks >= cost;
+
+            return `
+                <div class="upgrade-card ${!canAfford ? 'disabled' : ''}" onclick="buyUpgrade('${type}')">
+                    <div class="upgrade-name">${name}</div>
+                    <div class="upgrade-cost">Cost: ${cost} clicks</div>
+                    <div class="upgrade-effect">${effect}</div>
+                    ${upgrade.owned > 0 ? `<div class="upgrade-owned">Owned: ${upgrade.owned}</div>` : ''}
+                </div>
+            `;
+        }
+
+        setInterval(() => {
+            if (autoClickPower > 0) {
+                clicks += autoClickPower;
+                updateStats();
+            }
+        }, 1000);
+
+        renderUpgrades();
+    </script>
+</body>
+</html>
